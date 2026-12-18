@@ -74,7 +74,7 @@ function Register() {
 
       navigate("/login");
 
-    } catch (error) {
+    } catch {
 
       alert(
         "Unable to connect to server."

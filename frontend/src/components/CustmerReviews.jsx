@@ -8,8 +8,6 @@ function CustomerReviews({ customerId }) {
 
   useEffect(() => {
     if (!customerId) {
-      setError("Customer ID not found");
-      setLoading(false);
       return;
     }
 
@@ -43,6 +41,10 @@ function CustomerReviews({ customerId }) {
 
     fetchReviews();
   }, [customerId]);
+
+  if (!customerId) {
+    return <p>Customer ID not found</p>;
+  }
 
   if (loading) {
     return <p>Loading your reviews...</p>;

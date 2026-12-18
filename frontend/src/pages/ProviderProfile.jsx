@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import ReviewsDisplay from "../components/ReviewsDisplay";
 
 function ProviderProfile() {
   const { id } = useParams();
@@ -8,6 +9,7 @@ function ProviderProfile() {
   const [provider, setProvider] = useState(null);
   const [services, setServices] = useState([]);
   const [reviews, setReviews] = useState({});
+  const [allReviews, setAllReviews] = useState([]);
 
   const [loadingServices, setLoadingServices] = useState(true);
   const [reviewErrors, setReviewErrors] = useState({});
@@ -80,6 +82,7 @@ function ProviderProfile() {
 
         const reviewsMap = {};
         const errorsMap = {};
+        let aggregatedReviews = [];
 
         await Promise.all(
           providerServices.map(async (service) => {
@@ -103,6 +106,14 @@ function ProviderProfile() {
                 : [];
 
               reviewsMap[service._id] = reviewList;
+              
+              // Add service info to each review for aggregated list
+              const reviewsWithService = reviewList.map((review) => ({
+                ...review,
+                service: service
+              }));
+              
+              aggregatedReviews = [...aggregatedReviews, ...reviewsWithService];
             } catch (error) {
               console.error("Review fetching error:", service._id, error);
               reviewsMap[service._id] = [];
@@ -113,6 +124,7 @@ function ProviderProfile() {
 
         if (!cancelled) {
           setReviews(reviewsMap);
+          setAllReviews(aggregatedReviews);
           setReviewErrors(errorsMap);
         }
       } catch (err) {
@@ -209,6 +221,14 @@ function ProviderProfile() {
         <button onClick={handleDelete} className="danger-button">
           Delete my account
         </button>
+      )}
+
+      {/* Aggregated Reviews Section */}
+      {allReviews.length > 0 && (
+        <div className="reviews-section-main">
+          <h2>Customer Reviews</h2>
+          <ReviewsDisplay reviews={allReviews} providerName={provider.name} />
+        </div>
       )}
 
       <div className="services-reviews-section">

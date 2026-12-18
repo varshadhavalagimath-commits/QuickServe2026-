@@ -9,15 +9,19 @@ import {
 
 function Bookings() {
 
-  const user =
+  const [user] = useState(() =>
     JSON.parse(
       localStorage.getItem(
         "quickserveUser"
       )
-    );
+    )
+  );
 
   const [bookings, setBookings] =
     useState([]);
+
+  const [reviews, setReviews] =
+    useState({});
 
   const [reviewId, setReviewId] =
     useState(null);
@@ -41,11 +45,42 @@ function Bookings() {
       .then(res =>
         res.json()
       )
-      .then(data =>
-        setBookings(data)
-      );
+      .then(data => {
+        setBookings(data);
+        
+        // Fetch reviews for each booking's service
+        data.forEach(booking => {
+          if (booking.service?._id) {
+            fetch(
+              `http://localhost:5000/api/reviews/service/${booking.service._id}`
+            )
+              .then(res => {
+                if (!res.ok) {
+                  console.error(`Failed to fetch reviews: ${res.status}`);
+                  return [];
+                }
+                return res.json();
+              })
+              .then(reviewData => {
+                console.log(`Reviews for service ${booking.service._id}:`, reviewData);
+                setReviews(prev => ({
+                  ...prev,
+                  [booking.service._id]: reviewData || []
+                }));
+              })
+              .catch(err => {
+                console.error("Error fetching reviews:", err);
+                setReviews(prev => ({
+                  ...prev,
+                  [booking.service._id]: []
+                }));
+              });
+          }
+        });
+      })
+      .catch(err => console.error("Error fetching bookings:", err));
 
-  }, []);
+  }, [user]);
 
   if (!user) {
 
@@ -167,6 +202,26 @@ function Bookings() {
         "Thank you for your review!"
       );
 
+      // Fetch updated reviews after submission
+      fetch(
+        `http://localhost:5000/api/reviews/service/${booking.service._id}`
+      )
+        .then(res => {
+          if (!res.ok) {
+            console.error(`Failed to fetch reviews: ${res.status}`);
+            return [];
+          }
+          return res.json();
+        })
+        .then(reviewData => {
+          console.log("Updated reviews:", reviewData);
+          setReviews(prev => ({
+            ...prev,
+            [booking.service._id]: reviewData || []
+          }));
+        })
+        .catch(err => console.error("Error fetching updated reviews:", err));
+
       setReviewId(null);
 
       setComment("");
@@ -187,6 +242,18 @@ function Bookings() {
     return status
       .toLowerCase()
       .replace(" ", "-");
+  }
+
+  function renderStars(rating) {
+    return (
+      <span className="star-display">
+        {[...Array(5)].map((_, i) => (
+          <span key={i} className={i < rating ? "star-filled" : "star-empty"}>
+            ★
+          </span>
+        ))}
+      </span>
+    );
   }
 
   return (
@@ -471,6 +538,31 @@ function Bookings() {
                     )}
 
                   </div>
+
+                  {reviews[booking.service?._id]?.length > 0 && (
+                    <div className="reviews-section">
+                      <h3>Customer Reviews</h3>
+                      <div className="reviews-list">
+                        {reviews[booking.service?._id].map(review => (
+                          <div key={review._id} className="review-item">
+                            <div className="review-header">
+                              <div className="reviewer-info">
+                                <strong>{review.customer?.name || "Anonymous"}</strong>
+                                <div className="review-rating">
+                                  {renderStars(review.rating)}
+                                  <span className="rating-value">({review.rating}/5)</span>
+                                </div>
+                              </div>
+                              <small className="review-date">
+                                {new Date(review.createdAt).toLocaleDateString()}
+                              </small>
+                            </div>
+                            <p className="review-comment">{review.comment}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {reviewId ===
                     booking._id && (

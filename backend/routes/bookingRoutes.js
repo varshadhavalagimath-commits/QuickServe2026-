@@ -164,6 +164,16 @@ router.put(
           .populate("customer")
           .populate("provider");
 
+      // CREATE NOTIFICATION FOR CUSTOMER (when provider accepts/rejects)
+      if (status === "Accepted" || status === "Rejected") {
+        // Notifications removed
+      }
+
+      // When booking is completed, notify customer
+      if (status === "Completed") {
+        // Notifications removed
+      }
+
       res.json({
         message: "Booking status updated",
         booking

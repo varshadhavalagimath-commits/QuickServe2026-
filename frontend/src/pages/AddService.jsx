@@ -92,7 +92,7 @@ function AddService() {
 
       navigate("/services");
 
-    } catch (error) {
+    } catch {
 
       alert(
         "Could not add service."

@@ -54,7 +54,7 @@ function Login() {
 
       navigate("/dashboard");
 
-    } catch (error) {
+    } catch {
 
       alert(
         "Unable to connect to server."

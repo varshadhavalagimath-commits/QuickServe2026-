@@ -1,7 +1,4 @@
-import {
-  useEffect,
-  useState
-} from "react";
+import { useEffect, useState } from "react";
 
 import {
   useSearchParams
@@ -17,32 +14,15 @@ function Services() {
   const [search, setSearch] =
     useState("");
 
-  const [category, setCategory] =
-    useState("");
-
   const [location, setLocation] =
     useState("");
 
   const [sort, setSort] =
     useState("");
 
-  const [searchParams] =
+  const [searchParams, setSearchParams] =
     useSearchParams();
-
-  useEffect(() => {
-
-    const categoryFromUrl =
-      searchParams.get(
-        "category"
-      );
-
-    if (categoryFromUrl) {
-      setCategory(
-        categoryFromUrl
-      );
-    }
-
-  }, [searchParams]);
+  const category = searchParams.get("category") || "";
 
   useEffect(() => {
 
@@ -171,11 +151,20 @@ function Services() {
 
         <select
           value={category}
-          onChange={e =>
-            setCategory(
-              e.target.value
-            )
-          }
+          onChange={e => {
+            const value = e.target.value;
+            setSearchParams(currentParams => {
+              const nextParams = new URLSearchParams(currentParams);
+
+              if (value) {
+                nextParams.set("category", value);
+              } else {
+                nextParams.delete("category");
+              }
+
+              return nextParams;
+            });
+          }}
         >
 
           <option value="">

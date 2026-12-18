@@ -181,7 +181,7 @@ function ServiceCard({
 
       navigate("/bookings");
 
-    } catch (error) {
+    } catch {
 
       alert(
         "Could not create booking."
